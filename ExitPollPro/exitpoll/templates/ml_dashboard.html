@@ -1,231 +1,461 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RKS Data Labs - Election Analysis</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display.swap" rel="stylesheet">
-    <style>
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: #0f172a; /* Dark blue-slate background */
-            color: #e2e8f0;
-        }
-        .app-grid {
-            display: grid;
-            grid-template-columns: 260px 1fr;
-            min-height: 100vh;
-        }
-        .card {
-            background-color: #1e293b; /* Darker card background */
-            border-radius: 12px;
-            padding: 24px;
-            border: 1px solid #334155;
-        }
-        .chart-container { 
-            position: relative; 
-            height: 320px; 
-            width: 100%; 
-        }
-        select, input {
-            background-color: #334155;
-            border-color: #475569;
-        }
-        @media (max-width: 1024px) {
-            .app-grid { grid-template-columns: 1fr; }
-            .sidebar { display: none; } /* Hide sidebar on smaller screens for simplicity */
-        }
-    </style>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <div class="app-grid">
-        <!-- Sidebar -->
-        <aside class="sidebar bg-slate-900 p-6 flex flex-col">
-            <a href="{% url 'ml_dashboard' %}" class="flex items-center space-x-3 mb-8">
-                <svg class="w-10 h-10 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-                </svg>
-                <span class="text-2xl font-bold text-white">RKS Data Labs</span>
-            </a>
-            
-            <form id="filterForm" method="GET" action="">
-                <div class="flex flex-col space-y-4">
-                    <div>
-                        <label for="state" class="block text-sm font-medium text-slate-400 mb-1">State</label>
-                        <select id="state" name="state" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 transition text-white">
-                            <option value="all">All India</option>
-                            {% for state in all_states %}
-                                <option value="{{ state }}" {% if state == selected_state %}selected{% endif %}>{{ state }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div>
-                        <label for="constituency" class="block text-sm font-medium text-slate-400 mb-1">Constituency</label>
-                        <select id="constituency" name="constituency" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 transition text-white" disabled>
-                            <option value="all">— Select —</option>
-                        </select>
-                    </div>
-                    <div class="pt-2">
-                        <button type="submit" class="w-full px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-transform transform hover:scale-105 shadow-md">View Results</button>
-                    </div>
-                </div>
-            </form>
+{% block title %}Analytics Dashboard — ExitPollPro{% endblock %}
 
-        </aside>
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
 
-        <!-- Main Content -->
-        <main class="p-4 md:p-6 lg:p-8 overflow-y-auto">
-            <header class="mb-6">
-                <h1 class="text-4xl font-extrabold tracking-tight text-white">Dashboard</h1>
-                <p class="text-slate-400 mt-2">2019 Lok Sabha Election Analysis</p>
-            </header>
+{% block extra_css %}
+<style>
+    .filter-box {
+        background: rgba(15, 23, 42, 0.7);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
 
-            <nav class="mb-8 flex space-x-6 border-b border-slate-700">
-                <a href="{% url 'ml_dashboard' %}" class="py-2 px-1 border-b-2 border-indigo-500 text-white font-semibold">Home</a>
-                <a href="{% url 'report_page' %}" class="py-2 px-1 border-b-2 border-transparent text-slate-400 hover:text-white hover:border-slate-400 transition-colors">Report</a>
-                <a href="{% url 'feedback_page' %}" class="py-2 px-1 border-b-2 border-transparent text-slate-400 hover:text-white hover:border-slate-400 transition-colors">Feedback</a>
-            </nav>
+    .charts-grid {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 1.15rem;
+        margin-bottom: 1.35rem;
+    }
 
-            <!-- Key Metrics -->
-            <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div class="card">
-                    <h3 class="text-sm font-medium text-slate-400">Selected Region</h3>
-                    <p class="text-3xl font-bold text-white mt-2 truncate" id="selectedRegion">All India</p>
-                </div>
-                <div class="card">
-                    <h3 class="text-sm font-medium text-slate-400">Majority Mark</h3>
-                    <p class="text-3xl font-bold text-white mt-2">272</p>
-                </div>
-                <div class="card bg-emerald-500/20 border-emerald-500">
-                    <h3 class="text-sm font-medium text-emerald-300" id="metricTitle">{{ display_metric_title }}</h3>
-                    <p class="text-3xl font-bold text-emerald-400 mt-2">{{ display_metric_value }}</p>
-                </div>
-            </section>
-            
-            <!-- Main Visualizations & Table -->
-            <section class="space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
-                    <div class="lg:col-span-3 card">
-                        <h2 class="text-lg font-semibold text-white mb-4" id="mainChartTitle">{{ main_chart_title }}</h2>
-                        <div class="chart-container">
-                            <canvas id="seatShareChart"></canvas>
-                        </div>
-                    </div>
-                    <div class="lg:col-span-2 card">
-                        <h2 class="text-lg font-semibold text-white mb-4">Vote Share (Top 10)</h2>
-                        <div class="chart-container">
-                            <canvas id="voteShareChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-                <div class="card">
-                    <div class="flex justify-between items-center mb-4">
-                        <h2 class="text-lg font-semibold text-white">Performance Details</h2>
-                        <a href="{% url 'raw_data_dashboard' %}" class="text-sm font-medium text-indigo-400 hover:underline">View All Raw Data →</a>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left">
-                            <thead id="performanceTableHead"></thead>
-                            <tbody id="performanceTableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-        </main>
+    .chart-container {
+        position: relative;
+        height: 310px;
+        width: 100%;
+    }
+
+    .winner-banner {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(16, 185, 129, 0.12));
+        border: 1px solid rgba(99, 102, 241, 0.35);
+        border-radius: 14px;
+        padding: 1.1rem 1.25rem;
+        margin-bottom: 1.35rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .ml-grid {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 1.15rem;
+        margin-top: 1.35rem;
+    }
+
+    .feature-bar-row {
+        margin-bottom: 0.7rem;
+    }
+
+    .feature-bar-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        margin-bottom: 0.25rem;
+        color: var(--text-secondary);
+    }
+
+    .feature-bar-track {
+        height: 8px;
+        background: #0F172A;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .feature-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #6366F1, #10B981);
+        border-radius: 999px;
+    }
+
+    .cm-img {
+        width: 100%;
+        max-width: 380px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        display: block;
+        margin: 0.75rem auto 0;
+    }
+
+    @media (max-width: 1120px) {
+        .charts-grid,
+        .ml-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block sidebar_extra %}
+<div>
+    <div class="nav-section-label">Slice &amp; Filter</div>
+    <form method="get" action="{% url 'ml_dashboard' %}" class="filter-box" id="dashboardFilterForm">
+        <div>
+            <label for="stateSelect" class="form-label">State / UT</label>
+            <select id="stateSelect" name="state" onchange="document.getElementById('constituencySelect').value=''; this.form.submit();">
+                <option value="">All India ({{ all_states|length }})</option>
+                {% for st in all_states %}
+                    <option value="{{ st }}" {% if st == selected_state %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="constituencySelect" class="form-label">Constituency</label>
+            <select id="constituencySelect" name="constituency" onchange="this.form.submit();">
+                <option value="">All Constituencies ({{ all_constituencies|length }})</option>
+                {% for const in all_constituencies %}
+                    <option value="{{ const }}" {% if const == selected_constituency %}selected{% endif %}>{{ const }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+                <i class="fa-solid fa-filter"></i> Apply
+            </button>
+            {% if selected_state or selected_constituency %}
+                <a href="{% url 'ml_dashboard' %}" class="btn btn-secondary" title="Reset filters">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            {% if selected_constituency %}
+                {{ selected_constituency }}
+            {% elif selected_state %}
+                {{ selected_state }} Election Overview
+            {% else %}
+                2019 Lok Sabha Analytics &amp; ML Dashboard
+            {% endif %}
+        </h1>
+        <p class="page-subtitle">
+            {% if selected_state and selected_constituency %}
+                Constituency breakdown in {{ selected_state }} &bull; Verified 2019 General Election dataset
+            {% elif selected_state %}
+                State-level vote distribution, seat tally, and candidate winner prediction model
+            {% else %}
+                National parliamentary analytics paired with leak-free Scikit-Learn winner classification
+            {% endif %}
+        </p>
+    </div>
+    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+        <a href="{% url 'raw_data_dashboard' %}{% if selected_state %}?state={{ selected_state|urlencode }}{% endif %}" class="btn btn-secondary">
+            <i class="fa-solid fa-table"></i> Explore Raw Data
+        </a>
+        <a href="{% url 'report_page' %}" class="btn btn-primary">
+            <i class="fa-solid fa-microchip"></i> ML Evaluation Report
+        </a>
+    </div>
+</div>
+
+<!-- KPI Row -->
+<section class="kpi-grid" aria-label="Key Election Metrics">
+    <div class="kpi-card">
+        <div class="kpi-label">
+            <span>Total Votes Polled</span>
+            <i class="fa-solid fa-check-to-slot" style="color: #818CF8;"></i>
+        </div>
+        <div class="kpi-value" data-format-int="{{ total_votes }}">{{ total_votes }}</div>
+        <div class="kpi-meta">{{ total_candidates }} candidate records in scope</div>
     </div>
 
-    <script>
-        // Data from Django
-        const constituenciesByState = {{ constituencies_by_state_json|safe }};
-        const voteShareData = {{ vote_share_json|safe }};
-        const performanceTableData = {{ performance_table_json|safe }};
-        const performanceTableHeaders = {{ performance_table_headers_json|safe }};
-        const seatShareData = {{ seat_share_json|safe }};
-        const selectedState = "{{ selected_state }}";
-        const selectedConstituency = "{{ selected_constituency }}";
+    <div class="kpi-card">
+        <div class="kpi-label">
+            <span>Leading Party</span>
+            <i class="fa-solid fa-trophy" style="color: #F59E0B;"></i>
+        </div>
+        <div class="kpi-value">{{ leading_party }}</div>
+        <div class="kpi-meta">{{ leading_vote_share }}% vote share in active view</div>
+    </div>
 
-        const CHART_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#64748b', '#ef4444', '#8b5cf6'];
+    <div class="kpi-card">
+        <div class="kpi-label">
+            <span>Constituencies / Parties</span>
+            <i class="fa-solid fa-landmark" style="color: #10B981;"></i>
+        </div>
+        <div class="kpi-value">{{ total_constituencies }} <span style="font-size: 1rem; color: var(--text-secondary); font-weight: 600;">seats</span></div>
+        <div class="kpi-meta">{{ total_parties }} distinct political parties</div>
+    </div>
 
-        function updateConstituencyDropdown() {
-            const stateDropdown = document.getElementById('state');
-            const constituencyDropdown = document.getElementById('constituency');
-            const currentState = stateDropdown.value;
-            constituencyDropdown.innerHTML = '<option value="all">— Select —</option>';
-            if (currentState !== 'all' && constituenciesByState[currentState]) {
-                constituencyDropdown.disabled = false;
-                constituenciesByState[currentState].forEach(c => {
-                    const option = document.createElement('option');
-                    option.value = c;
-                    option.textContent = c;
-                    if (c === selectedConstituency) option.selected = true;
-                    constituencyDropdown.appendChild(option);
-                });
-            } else {
-                constituencyDropdown.disabled = true;
-            }
+    <div class="kpi-card">
+        <div class="kpi-label">
+            <span>Best ML Model (Live)</span>
+            <i class="fa-solid fa-brain" style="color: #A78BFA;"></i>
+        </div>
+        {% if best_model %}
+            <div class="kpi-value">{{ best_model.accuracy }}% <span style="font-size: 0.9rem; color: #6EE7B7; font-weight: 600;">Acc</span></div>
+            <div class="kpi-meta">{{ best_model.model_name }} &bull; F1 {{ best_model.f1_score }}% &bull; AUC {{ best_model.roc_auc }}%</div>
+        {% else %}
+            <div class="kpi-value">Not Trained</div>
+            <div class="kpi-meta">Run <code>manage.py train_ml_models</code></div>
+        {% endif %}
+    </div>
+</section>
+
+{% if constituency_summary %}
+<section class="winner-banner">
+    <div>
+        <span class="badge badge-emerald" style="margin-bottom: 0.4rem;"><i class="fa-solid fa-award"></i> Constituency Winner</span>
+        <div style="font-size: 1.15rem; font-weight: 700;">
+            {{ constituency_summary.winner_name }} ({{ constituency_summary.winner_party }})
+        </div>
+        <div style="font-size: 0.88rem; color: var(--text-secondary);">
+            Secured <strong data-format-int="{{ constituency_summary.winner_votes }}">{{ constituency_summary.winner_votes }}</strong> votes
+            {% if constituency_summary.runner_up_name %}
+                &bull; Runner-up: {{ constituency_summary.runner_up_name }} ({{ constituency_summary.runner_up_party }})
+            {% endif %}
+        </div>
+    </div>
+    <div style="text-align: right;">
+        <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 600;">Victory Margin</div>
+        <div style="font-size: 1.35rem; font-weight: 800; color: #6EE7B7;" data-format-int="{{ constituency_summary.margin }}">{{ constituency_summary.margin }}</div>
+        <div style="font-size: 0.82rem; color: var(--text-secondary);">{{ constituency_summary.margin_pct }}% of total votes</div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Charts Row -->
+<section class="charts-grid">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-chart-bar" style="color: #818CF8;"></i> Top Parties by Total Votes</h2>
+            <span class="badge badge-indigo">Top {{ party_leaderboard|length }}</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="votesBarChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-chart-pie" style="color: #10B981;"></i> Vote Share Distribution (%)</h2>
+            <span class="badge badge-slate">Live ORM Aggregation</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="voteShareChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<!-- Party Leaderboard Table -->
+<section class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-ranking-star" style="color: #F59E0B;"></i> Party Performance Leaderboard</h2>
+        <span class="badge badge-slate">Single-Pass SQL Aggregation</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Party</th>
+                    <th>Total Votes</th>
+                    <th>Vote Share</th>
+                    <th>Seats Won</th>
+                    <th>Candidates</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in party_leaderboard %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ row.party }}</strong></td>
+                    <td data-format-int="{{ row.votes }}">{{ row.votes }}</td>
+                    <td><span class="badge badge-indigo">{{ row.vote_share }}%</span></td>
+                    <td><span class="badge badge-emerald">{{ row.seats_won }}</span></td>
+                    <td>{{ row.candidates }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 1.5rem;">
+                        No election records match the selected filter.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Live ML Model Comparison & Feature Importance -->
+{% if ml_models %}
+<section class="ml-grid">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-robot" style="color: #A78BFA;"></i> Live ML Model Benchmark (Pre-Poll Winner Prediction)</h2>
+            <span class="badge badge-emerald">5-Fold Stratified CV</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1 Score</th>
+                        <th>ROC-AUC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in ml_models %}
+                    <tr>
+                        <td>
+                            <strong>{{ m.model_name }}</strong>
+                            {% if m.is_best %}
+                                <span class="badge badge-emerald" style="margin-left: 0.35rem;">Best</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ m.accuracy }}%</td>
+                        <td>{{ m.precision }}%</td>
+                        <td>{{ m.recall }}%</td>
+                        <td><strong>{{ m.f1_score }}%</strong></td>
+                        <td>{{ m.roc_auc }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if best_model and best_model.confusion_matrix_url %}
+            <img src="{{ best_model.confusion_matrix_url }}" alt="Confusion Matrix for {{ best_model.model_name }}" class="cm-img">
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-sliders" style="color: #38BDF8;"></i> Top Predictive Signals</h2>
+            {% if best_model %}
+                <span class="badge badge-indigo">{{ best_model.model_name }}</span>
+            {% endif %}
+        </div>
+        <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Normalized feature weight contribution using strictly pre-election attributes (post-poll vote counts excluded to prevent target leakage).
+        </p>
+        {% if best_model and best_model.feature_importances %}
+            {% for feat, weight in best_model.feature_importances.items %}
+                <div class="feature-bar-row">
+                    <div class="feature-bar-meta">
+                        <span>{{ feat }}</span>
+                        <strong>{{ weight }}%</strong>
+                    </div>
+                    <div class="feature-bar-track">
+                        <div class="feature-bar-fill" style="width: {{ weight }}%;"></div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color: var(--text-secondary); font-size: 0.88rem;">No feature importances recorded yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{{ chart_labels|json_script:"chart-labels-data" }}
+{{ chart_votes|json_script:"chart-votes-data" }}
+{{ chart_vote_shares|json_script:"chart-shares-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Format large integer numbers with locale separators
+    document.querySelectorAll('[data-format-int]').forEach((el) => {
+        const raw = Number(el.getAttribute('data-format-int'));
+        if (!Number.isNaN(raw)) {
+            el.textContent = raw.toLocaleString('en-IN');
         }
+    });
 
-        function renderDashboard() {
-            const regionText = selectedConstituency !== 'all' ? selectedConstituency : (selectedState === 'all' ? 'All India' : selectedState);
-            document.getElementById('selectedRegion').textContent = regionText;
-            Chart.defaults.font.family = "'Inter', sans-serif";
-            Chart.defaults.color = '#94a3b8';
+    const labels = JSON.parse(document.getElementById('chart-labels-data').textContent || '[]');
+    const votes = JSON.parse(document.getElementById('chart-votes-data').textContent || '[]');
+    const shares = JSON.parse(document.getElementById('chart-shares-data').textContent || '[]');
 
-            // Main Chart (Bar)
-            if (window.seatChart) window.seatChart.destroy();
-            const seatShareCtx = document.getElementById('seatShareChart').getContext('2d');
-            window.seatChart = new Chart(seatShareCtx, {
-                type: 'bar',
-                data: { labels: seatShareData.labels || [], datasets: [{ label: 'Seats/Votes', data: seatShareData.data || [], backgroundColor: CHART_COLORS, borderRadius: 5 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks:{color: '#94a3b8'} }, x: { grid: { display: false }, ticks:{color: '#94a3b8'} } } }
-            });
+    const palette = [
+        '#6366F1', '#10B981', '#F59E0B', '#38BDF8',
+        '#EC4899', '#A855F7', '#14B8A6', '#F97316'
+    ];
 
-            // Vote Share Chart (Doughnut)
-            if (window.voteChart) window.voteChart.destroy();
-            const voteShareCtx = document.getElementById('voteShareChart').getContext('2d');
-            window.voteChart = new Chart(voteShareCtx, {
-                type: 'doughnut',
-                data: { labels: voteShareData.labels || [], datasets: [{ label: 'Share', data: voteShareData.data || [], backgroundColor: CHART_COLORS, borderColor: '#1e293b', borderWidth: 4 }] },
-                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 20, color: '#94a3b8' } } } }
-            });
+    Chart.defaults.color = '#94A3B8';
+    Chart.defaults.borderColor = 'rgba(51, 65, 85, 0.5)';
 
-            // Performance Table
-            const tableHead = document.getElementById('performanceTableHead');
-            const tableBody = document.getElementById('performanceTableBody');
-            tableHead.innerHTML = `<tr>${performanceTableHeaders.map(h => `<th class="py-3 px-4 text-sm font-semibold text-slate-400 border-b border-slate-700">${h}</th>`).join('')}</tr>`;
-            if (performanceTableData && performanceTableData.length > 0) {
-                 if (selectedConstituency !== 'all') { // Candidate view
-                    tableBody.innerHTML = performanceTableData.map(p => `
-                        <tr class="border-b border-slate-800 last:border-b-0">
-                            <td class="py-3 px-4 font-medium text-white">${p.candidate}</td>
-                            <td class="py-3 px-4 text-slate-300">${p.party}</td>
-                            <td class="py-3 px-4 font-bold text-indigo-400">${p.votes.toLocaleString('en-IN')}</td>
-                        </tr>`).join('');
-                 } else { // Party view
-                    tableBody.innerHTML = performanceTableData.map(p => `
-                        <tr class="border-b border-slate-800 last:border-b-0">
-                            <td class="py-3 px-4 font-medium text-white">${p.party}</td>
-                            <td class="py-3 px-4 font-bold text-indigo-400">${p.seats}</td>
-                            <td class="py-3 px-4 text-slate-300">${p.votes}</td>
-                        </tr>`).join('');
-                 }
-            } else {
-                tableBody.innerHTML = `<tr><td colspan="${performanceTableHeaders.length}" class="text-center p-8 text-slate-400">No data available.</td></tr>`;
+    if (labels.length > 0) {
+        new Chart(document.getElementById('votesBarChart'), {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Total Votes',
+                    data: votes,
+                    backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+                    borderRadius: 8,
+                    maxBarThickness: 42
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => `${Number(ctx.raw).toLocaleString('en-IN')} votes`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: (val) => Number(val).toLocaleString('en-IN')
+                        }
+                    }
+                }
             }
-        }
-        
-        document.addEventListener('DOMContentLoaded', () => {
-            updateConstituencyDropdown();
-            renderDashboard();
         });
 
-        document.getElementById('state').addEventListener('change', updateConstituencyDropdown);
-    </script>
-</body>
-</html>
-
+        new Chart(document.getElementById('voteShareChart'), {
+            type: 'doughnut',
+            data: {
+                labels,
+                datasets: [{
+                    data: shares,
+                    backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+                    borderColor: '#1E293B',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, padding: 12 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => `${ctx.label}: ${ctx.raw}%`
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

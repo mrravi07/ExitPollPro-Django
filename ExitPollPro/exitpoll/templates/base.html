@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ExitPollPro — Election Analytics & ML{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    {% block extra_head %}{% endblock %}
+    <style>
+        :root {
+            --bg-dark: #0B1120;
+            --bg-elevated: #111827;
+            --card-bg: #1E293B;
+            --card-hover: #243247;
+            --border: #334155;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --accent: #6366F1;
+            --accent-hover: #4F46E5;
+            --emerald: #10B981;
+            --amber: #F59E0B;
+            --rose: #F43F5E;
+            --sidebar-width: 270px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .app-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-elevated);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 40;
+            transition: transform 0.25s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .brand-tag {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #A5B4FC;
+            background: rgba(99, 102, 241, 0.16);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+        }
+
+        .nav-section-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(148, 163, 184, 0.08);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: rgba(99, 102, 241, 0.16);
+            color: #C7D2FE;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+
+        .nav-link i {
+            width: 18px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .api-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .api-pill {
+            font-size: 0.72rem;
+            color: #93C5FD;
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            padding: 0.18rem 0.5rem;
+            border-radius: 6px;
+        }
+
+        .api-pill:hover {
+            background: rgba(59, 130, 246, 0.22);
+        }
+
+        /* Mobile Topbar */
+        .mobile-topbar {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(17, 24, 39, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.85rem 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.45rem 0.7rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.65);
+            z-index: 35;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 1.75rem 2rem 2.5rem;
+            max-width: calc(100% - var(--sidebar-width));
+        }
+
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            margin-top: 0.2rem;
+        }
+
+        /* Reusable Cards, Buttons, Badges, Inputs */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.15rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .kpi-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .kpi-meta {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .badge-indigo {
+            background: rgba(99, 102, 241, 0.16);
+            color: #C7D2FE;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+
+        .badge-emerald {
+            background: rgba(16, 185, 129, 0.16);
+            color: #6EE7B7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .badge-amber {
+            background: rgba(245, 158, 11, 0.16);
+            color: #FCD34D;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .badge-slate {
+            background: rgba(148, 163, 184, 0.14);
+            color: #CBD5E1;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.58rem 1rem;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: rgba(148, 163, 184, 0.1);
+            color: var(--text-primary);
+            border-color: var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(148, 163, 184, 0.18);
+        }
+
+        .btn-emerald {
+            background: rgba(16, 185, 129, 0.16);
+            color: #6EE7B7;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-emerald:hover {
+            background: rgba(16, 185, 129, 0.26);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .form-control,
+        select,
+        input[type="text"],
+        input[type="email"],
+        textarea {
+            width: 100%;
+            background: #0F172A;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 0.58rem 0.78rem;
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .form-control:focus,
+        select:focus,
+        input:focus,
+        textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.72rem 0.85rem;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.72rem 0.85rem;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+            color: var(--text-primary);
+        }
+
+        tbody tr:hover {
+            background: rgba(148, 163, 184, 0.05);
+        }
+
+        .alert {
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6EE7B7;
+        }
+
+        .alert-error {
+            background: rgba(244, 63, 94, 0.14);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #FDA4AF;
+        }
+
+        @media (max-width: 1120px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 960px) {
+            .mobile-topbar {
+                display: flex;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-backdrop.open {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+                max-width: 100%;
+                padding: 1.25rem 1rem 2rem;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="mobile-topbar">
+        <a href="{% url 'ml_dashboard' %}" class="brand-logo">
+            <span class="brand-icon"><i class="fa-solid fa-chart-column"></i></span>
+            <span>ExitPollPro</span>
+        </a>
+        <button class="menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="appSidebar">
+            <div class="brand">
+                <a href="{% url 'ml_dashboard' %}" class="brand-logo">
+                    <span class="brand-icon"><i class="fa-solid fa-chart-column"></i></span>
+                    <span>ExitPollPro</span>
+                </a>
+                <span class="brand-tag">2019 LS</span>
+            </div>
+
+            <nav aria-label="Main navigation">
+                <div class="nav-section-label">Navigation</div>
+                <ul class="nav-list">
+                    <li>
+                        <a href="{% url 'ml_dashboard' %}" class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}">
+                            <i class="fa-solid fa-gauge-high"></i>
+                            <span>Analytics Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'raw_data_dashboard' %}" class="nav-link {% if active_nav == 'raw_data' %}active{% endif %}">
+                            <i class="fa-solid fa-table"></i>
+                            <span>Raw Data Explorer</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'report_page' %}" class="nav-link {% if active_nav == 'report' %}active{% endif %}">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>ML &amp; Project Report</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'feedback_page' %}" class="nav-link {% if active_nav == 'feedback' %}active{% endif %}">
+                            <i class="fa-solid fa-comment-dots"></i>
+                            <span>Feedback</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            {% block sidebar_extra %}{% endblock %}
+
+            <div class="sidebar-footer">
+                <div class="nav-section-label" style="margin-bottom: 0.25rem;">JSON APIs</div>
+                <div class="api-links">
+                    <a href="{% url 'api_summary' %}" class="api-pill" target="_blank">/api/v1/summary</a>
+                    <a href="{% url 'api_constituencies' %}" class="api-pill" target="_blank">/api/v1/constituencies</a>
+                    <a href="{% url 'api_ml_metrics' %}" class="api-pill" target="_blank">/api/v1/ml-metrics</a>
+                    <a href="{% url 'health_check' %}" class="api-pill" target="_blank">/health</a>
+                </div>
+                <div>Lok Sabha 2019 &bull; Django + Scikit-Learn</div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                        <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            const btn = document.getElementById('mobileMenuBtn');
+            const sidebar = document.getElementById('appSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!btn || !sidebar || !backdrop) return;
+            function toggle(open) {
+                sidebar.classList.toggle('open', open);
+                backdrop.classList.toggle('open', open);
+            }
+            btn.addEventListener('click', () => toggle(!sidebar.classList.contains('open')));
+            backdrop.addEventListener('click', () => toggle(false));
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
