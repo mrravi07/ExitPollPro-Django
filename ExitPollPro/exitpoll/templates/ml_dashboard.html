@@ -9,15 +9,194 @@
 {% block extra_css %}
 <style>
     .filter-box {
-        background: rgba(15, 23, 42, 0.7);
+        background: var(--bg-subtle);
         border: 1px solid var(--border);
         border-radius: 12px;
-        padding: 1rem;
+        padding: 0.95rem;
         display: flex;
         flex-direction: column;
-        gap: 0.85rem;
+        gap: 0.8rem;
     }
 
+    /* Breadcrumb & Quick State Pills */
+    .scope-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+        padding: 0.7rem 1rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+    }
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        flex-wrap: wrap;
+    }
+
+    .breadcrumb a {
+        color: var(--text-secondary);
+        transition: color 0.15s ease;
+    }
+
+    .breadcrumb a:hover {
+        color: var(--text-primary);
+    }
+
+    .breadcrumb .crumb-active {
+        color: var(--text-primary);
+    }
+
+    .quick-pills {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .quick-pill {
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 0.28rem 0.68rem;
+        border-radius: 999px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        transition: all 0.15s ease;
+    }
+
+    .quick-pill:hover {
+        color: var(--text-primary);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+    }
+
+    .quick-pill.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+    }
+
+    /* Seat Distribution Bar */
+    .seat-strip-card {
+        margin-bottom: 1.35rem;
+    }
+
+    .seat-bar-wrap {
+        position: relative;
+        margin: 0.65rem 0 0.9rem;
+    }
+
+    .seat-bar-track {
+        display: flex;
+        height: 16px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        gap: 2px;
+        padding: 2px;
+    }
+
+    .seat-bar-seg {
+        height: 100%;
+        border-radius: 999px;
+        min-width: 6px;
+        transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .seat-bar-seg:hover {
+        opacity: 0.88;
+        transform: scaleY(1.1);
+    }
+
+    .majority-marker {
+        position: absolute;
+        top: -6px;
+        bottom: -6px;
+        left: 50%;
+        width: 2px;
+        background: var(--text-primary);
+        opacity: 0.75;
+        pointer-events: none;
+    }
+
+    .majority-tag {
+        position: absolute;
+        top: -22px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        white-space: nowrap;
+    }
+
+    .seat-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem 1.1rem;
+        font-size: 0.81rem;
+    }
+
+    .seat-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: var(--text-secondary);
+    }
+
+    .party-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+
+    /* Segmented Tabs */
+    .seg-tabs {
+        display: inline-flex;
+        background: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 3px;
+        gap: 2px;
+    }
+
+    .seg-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 0.3rem 0.68rem;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+        color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 3px 10px -3px rgba(99, 102, 241, 0.7);
+    }
+
+    /* Charts Layout */
     .charts-grid {
         display: grid;
         grid-template-columns: 1.55fr 1fr;
@@ -27,67 +206,190 @@
 
     .chart-container {
         position: relative;
-        height: 310px;
+        height: 315px;
         width: 100%;
     }
 
+    .doughnut-center {
+        position: absolute;
+        top: 44%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        pointer-events: none;
+    }
+
+    .doughnut-center-val {
+        font-family: var(--font-mono);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.15;
+    }
+
+    .doughnut-center-lbl {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        font-weight: 700;
+    }
+
+    /* Inline Share Progress Bar */
+    .share-bar-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: 145px;
+    }
+
+    .share-bar-track {
+        flex: 1;
+        height: 7px;
+        background: var(--input-bg);
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .share-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+    }
+
+    /* Winner Banner */
     .winner-banner {
-        background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(16, 185, 129, 0.12));
-        border: 1px solid rgba(99, 102, 241, 0.35);
-        border-radius: 14px;
-        padding: 1.1rem 1.25rem;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(16, 185, 129, 0.13));
+        border: 1px solid rgba(99, 102, 241, 0.36);
+        border-radius: 16px;
+        padding: 1.15rem 1.35rem;
         margin-bottom: 1.35rem;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
+        box-shadow: var(--shadow-card);
     }
 
-    .ml-grid {
+    /* Drilldown Grid */
+    .drilldown-grid {
         display: grid;
-        grid-template-columns: 1.45fr 1fr;
+        grid-template-columns: 1fr 1.15fr;
         gap: 1.15rem;
         margin-top: 1.35rem;
     }
 
+    .drill-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        transition: color 0.15s ease;
+    }
+
+    .drill-link:hover {
+        color: #818CF8;
+    }
+
+    /* ML Section */
+    .ml-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 1.15rem;
+        margin-top: 1.35rem;
+    }
+
+    .ml-chart-wrap {
+        position: relative;
+        height: 235px;
+        width: 100%;
+        margin-bottom: 1.1rem;
+    }
+
     .feature-bar-row {
-        margin-bottom: 0.7rem;
+        margin-bottom: 0.72rem;
     }
 
     .feature-bar-meta {
         display: flex;
         justify-content: space-between;
-        font-size: 0.82rem;
-        margin-bottom: 0.25rem;
+        font-size: 0.81rem;
+        margin-bottom: 0.28rem;
         color: var(--text-secondary);
     }
 
     .feature-bar-track {
         height: 8px;
-        background: #0F172A;
+        background: var(--input-bg);
         border-radius: 999px;
         overflow: hidden;
     }
 
     .feature-bar-fill {
         height: 100%;
-        background: linear-gradient(90deg, #6366F1, #10B981);
+        background: linear-gradient(90deg, #6366F1, #38BDF8, #10B981);
         border-radius: 999px;
     }
 
-    .cm-img {
-        width: 100%;
-        max-width: 380px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        display: block;
-        margin: 0.75rem auto 0;
+    /* Native Interactive Confusion Matrix */
+    .cm-box {
+        margin-top: 1.15rem;
+        padding-top: 1.05rem;
+        border-top: 1px solid var(--border);
     }
 
-    @media (max-width: 1120px) {
+    .cm-grid {
+        display: grid;
+        grid-template-columns: auto 1fr 1fr;
+        gap: 0.45rem;
+        align-items: center;
+        margin-top: 0.6rem;
+    }
+
+    .cm-axis-lbl {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        text-align: center;
+    }
+
+    .cm-cell {
+        border-radius: 10px;
+        padding: 0.75rem 0.6rem;
+        text-align: center;
+        border: 1px solid var(--border);
+    }
+
+    .cm-cell-good {
+        background: rgba(16, 185, 129, 0.14);
+        border-color: rgba(16, 185, 129, 0.32);
+    }
+
+    .cm-cell-err {
+        background: rgba(244, 63, 94, 0.11);
+        border-color: rgba(244, 63, 94, 0.28);
+    }
+
+    .cm-val {
+        font-family: var(--font-mono);
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .cm-tag {
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        margin-top: 0.12rem;
+    }
+
+    @media (max-width: 1180px) {
         .charts-grid,
-        .ml-grid {
+        .ml-grid,
+        .drilldown-grid {
             grid-template-columns: 1fr;
         }
     }
@@ -118,7 +420,7 @@
             </select>
         </div>
 
-        <div style="display: flex; gap: 0.5rem;">
+        <div style="display: flex; gap: 0.45rem;">
             <button type="submit" class="btn btn-primary" style="flex: 1;">
                 <i class="fa-solid fa-filter"></i> Apply
             </button>
@@ -146,61 +448,111 @@
         </h1>
         <p class="page-subtitle">
             {% if selected_state and selected_constituency %}
-                Constituency breakdown in {{ selected_state }} &bull; Verified 2019 General Election dataset
+                Constituency race breakdown in {{ selected_state }} &bull; Verified 2019 General Election dataset
             {% elif selected_state %}
-                State-level vote distribution, seat tally, and candidate winner prediction model
+                State-level seat tally, party vote shares, top winners, and ML classification metrics
             {% else %}
                 National parliamentary analytics paired with leak-free Scikit-Learn winner classification
             {% endif %}
         </p>
     </div>
-    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+    <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
         <a href="{% url 'raw_data_dashboard' %}{% if selected_state %}?state={{ selected_state|urlencode }}{% endif %}" class="btn btn-secondary">
-            <i class="fa-solid fa-table"></i> Explore Raw Data
+            <i class="fa-solid fa-table"></i> Raw Explorer
         </a>
         <a href="{% url 'report_page' %}" class="btn btn-primary">
-            <i class="fa-solid fa-microchip"></i> ML Evaluation Report
+            <i class="fa-solid fa-microchip"></i> ML Report
         </a>
     </div>
 </div>
 
+<!-- Breadcrumb + 1-Click Quick State Jump -->
+<section class="scope-bar" aria-label="Active scope and quick state filters">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'ml_dashboard' %}"><i class="fa-solid fa-globe"></i> All India</a>
+        {% if selected_state %}
+            <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem; color: var(--text-muted);"></i>
+            {% if selected_constituency %}
+                <a href="{% url 'ml_dashboard' %}?state={{ selected_state|urlencode }}">{{ selected_state }}</a>
+                <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem; color: var(--text-muted);"></i>
+                <span class="crumb-active">{{ selected_constituency }}</span>
+            {% else %}
+                <span class="crumb-active">{{ selected_state }}</span>
+            {% endif %}
+        {% elif selected_constituency %}
+            <i class="fa-solid fa-chevron-right" style="font-size: 0.65rem; color: var(--text-muted);"></i>
+            <span class="crumb-active">{{ selected_constituency }}</span>
+        {% endif %}
+    </nav>
+
+    {% if quick_states %}
+    <div class="quick-pills">
+        <a href="{% url 'ml_dashboard' %}" class="quick-pill {% if not selected_state and not selected_constituency %}active{% endif %}">All India</a>
+        {% for qst in quick_states %}
+            <a href="{% url 'ml_dashboard' %}?state={{ qst|urlencode }}" class="quick-pill {% if qst == selected_state %}active{% endif %}">{{ qst }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
 <!-- KPI Row -->
 <section class="kpi-grid" aria-label="Key Election Metrics">
-    <div class="kpi-card">
+    <div class="kpi-card" style="--kpi-accent: linear-gradient(90deg, #6366F1, #38BDF8);">
         <div class="kpi-label">
             <span>Total Votes Polled</span>
-            <i class="fa-solid fa-check-to-slot" style="color: #818CF8;"></i>
+            <span class="kpi-icon-badge" style="background: rgba(99, 102, 241, 0.16); color: #818CF8;">
+                <i class="fa-solid fa-check-to-slot"></i>
+            </span>
         </div>
         <div class="kpi-value" data-format-int="{{ total_votes }}">{{ total_votes }}</div>
-        <div class="kpi-meta">{{ total_candidates }} candidate records in scope</div>
+        <div class="kpi-meta">
+            <span class="badge badge-indigo" data-format-compact="{{ total_votes }}"></span>
+            <span>{{ total_candidates }} candidates</span>
+        </div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" style="--kpi-accent: linear-gradient(90deg, #F97316, #F59E0B);">
         <div class="kpi-label">
             <span>Leading Party</span>
-            <i class="fa-solid fa-trophy" style="color: #F59E0B;"></i>
+            <span class="kpi-icon-badge" style="background: rgba(249, 115, 22, 0.16); color: #FB923C;">
+                <i class="fa-solid fa-trophy"></i>
+            </span>
         </div>
         <div class="kpi-value">{{ leading_party }}</div>
-        <div class="kpi-meta">{{ leading_vote_share }}% vote share in active view</div>
-    </div>
-
-    <div class="kpi-card">
-        <div class="kpi-label">
-            <span>Constituencies / Parties</span>
-            <i class="fa-solid fa-landmark" style="color: #10B981;"></i>
+        <div class="kpi-meta">
+            <span class="badge badge-amber">{{ leading_vote_share }}% vote share</span>
+            <span>in active scope</span>
         </div>
-        <div class="kpi-value">{{ total_constituencies }} <span style="font-size: 1rem; color: var(--text-secondary); font-weight: 600;">seats</span></div>
-        <div class="kpi-meta">{{ total_parties }} distinct political parties</div>
     </div>
 
-    <div class="kpi-card">
+    <div class="kpi-card" style="--kpi-accent: linear-gradient(90deg, #10B981, #14B8A6);">
+        <div class="kpi-label">
+            <span>Seats &amp; Parties</span>
+            <span class="kpi-icon-badge" style="background: rgba(16, 185, 129, 0.16); color: #34D399;">
+                <i class="fa-solid fa-landmark"></i>
+            </span>
+        </div>
+        <div class="kpi-value">{{ total_constituencies }} <span style="font-size: 0.92rem; color: var(--text-secondary); font-weight: 600;">seats</span></div>
+        <div class="kpi-meta">
+            <span class="badge badge-emerald">{{ total_parties }} parties</span>
+            <span>{{ total_seats_won }} declared winners</span>
+        </div>
+    </div>
+
+    <div class="kpi-card" style="--kpi-accent: linear-gradient(90deg, #A855F7, #EC4899);">
         <div class="kpi-label">
             <span>Best ML Model (Live)</span>
-            <i class="fa-solid fa-brain" style="color: #A78BFA;"></i>
+            <span class="kpi-icon-badge" style="background: rgba(168, 85, 247, 0.16); color: #C084FC;">
+                <i class="fa-solid fa-brain"></i>
+            </span>
         </div>
         {% if best_model %}
-            <div class="kpi-value">{{ best_model.accuracy }}% <span style="font-size: 0.9rem; color: #6EE7B7; font-weight: 600;">Acc</span></div>
-            <div class="kpi-meta">{{ best_model.model_name }} &bull; F1 {{ best_model.f1_score }}% &bull; AUC {{ best_model.roc_auc }}%</div>
+            <div class="kpi-value">{{ best_model.accuracy }}% <span style="font-size: 0.85rem; color: #34D399; font-weight: 600;">Acc</span></div>
+            <div class="kpi-meta">
+                <span>{{ best_model.model_name }}</span> &bull;
+                <span class="mono">F1 {{ best_model.f1_score }}%</span> &bull;
+                <span class="mono">AUC {{ best_model.roc_auc }}%</span>
+            </div>
         {% else %}
             <div class="kpi-value">Not Trained</div>
             <div class="kpi-meta">Run <code>manage.py train_ml_models</code></div>
@@ -208,34 +560,130 @@
     </div>
 </section>
 
-{% if constituency_summary %}
-<section class="winner-banner">
-    <div>
-        <span class="badge badge-emerald" style="margin-bottom: 0.4rem;"><i class="fa-solid fa-award"></i> Constituency Winner</span>
-        <div style="font-size: 1.15rem; font-weight: 700;">
-            {{ constituency_summary.winner_name }} ({{ constituency_summary.winner_party }})
-        </div>
-        <div style="font-size: 0.88rem; color: var(--text-secondary);">
-            Secured <strong data-format-int="{{ constituency_summary.winner_votes }}">{{ constituency_summary.winner_votes }}</strong> votes
-            {% if constituency_summary.runner_up_name %}
-                &bull; Runner-up: {{ constituency_summary.runner_up_name }} ({{ constituency_summary.runner_up_party }})
-            {% endif %}
+<!-- Parliamentary Seat Distribution Strip -->
+{% if seat_distribution and total_constituencies > 1 %}
+<section class="card seat-strip-card" aria-label="Seat Distribution">
+    <div class="card-header" style="margin-bottom: 0.5rem;">
+        <h2 class="card-title">
+            <i class="fa-solid fa-building-columns" style="color: #F97316;"></i>
+            Seat Tally Distribution
+        </h2>
+        <span class="badge badge-slate mono">{{ total_seats_won }} Seats Allocated</span>
+    </div>
+    <div class="seat-bar-wrap" {% if not selected_state and total_seats_won >= 500 %}style="margin-top: 1.5rem;"{% endif %}>
+        {% if not selected_state and total_seats_won >= 500 %}
+            <span class="majority-tag">272 Majority Mark</span>
+            <div class="majority-marker"></div>
+        {% endif %}
+        <div class="seat-bar-track">
+            {% for seg in seat_distribution %}
+                <div class="seat-bar-seg"
+                     data-party-bg="{{ seg.party }}"
+                     style="width: {{ seg.seat_share }}%;"
+                     title="{{ seg.party }}: {{ seg.seats }} seats ({{ seg.seat_share }}%)">
+                </div>
+            {% endfor %}
         </div>
     </div>
-    <div style="text-align: right;">
-        <div style="font-size: 0.76rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 600;">Victory Margin</div>
-        <div style="font-size: 1.35rem; font-weight: 800; color: #6EE7B7;" data-format-int="{{ constituency_summary.margin }}">{{ constituency_summary.margin }}</div>
-        <div style="font-size: 0.82rem; color: var(--text-secondary);">{{ constituency_summary.margin_pct }}% of total votes</div>
+    <div class="seat-legend">
+        {% for seg in seat_distribution %}
+            <span class="seat-legend-item">
+                <span class="party-dot" data-party-bg="{{ seg.party }}"></span>
+                <strong style="color: var(--text-primary);">{{ seg.party }}</strong>
+                <span class="mono">{{ seg.seats }}</span>
+                <span style="font-size: 0.75rem;">({{ seg.seat_share }}%)</span>
+            </span>
+        {% endfor %}
     </div>
 </section>
 {% endif %}
 
-<!-- Charts Row -->
+<!-- Constituency Winner Banner + Candidate Race Breakdown -->
+{% if constituency_summary %}
+<section class="winner-banner">
+    <div>
+        <span class="badge badge-emerald" style="margin-bottom: 0.45rem;"><i class="fa-solid fa-award"></i> Constituency Winner</span>
+        <div style="font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em;">
+            {{ constituency_summary.winner_name }}
+            <span class="badge badge-indigo" style="margin-left: 0.4rem; vertical-align: middle;">{{ constituency_summary.winner_party }}</span>
+        </div>
+        <div style="font-size: 0.87rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Secured <strong class="mono" style="color: var(--text-primary);" data-format-int="{{ constituency_summary.winner_votes }}">{{ constituency_summary.winner_votes }}</strong> votes
+            {% if constituency_summary.runner_up_name %}
+                &bull; Runner-up: <strong style="color: var(--text-primary);">{{ constituency_summary.runner_up_name }}</strong> ({{ constituency_summary.runner_up_party }})
+            {% endif %}
+        </div>
+    </div>
+    <div style="text-align: right;">
+        <div style="font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); font-weight: 700;">Victory Margin</div>
+        <div class="mono" style="font-size: 1.45rem; font-weight: 800; color: #34D399;" data-format-int="{{ constituency_summary.margin }}">{{ constituency_summary.margin }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-secondary);">{{ constituency_summary.margin_pct }}% of total votes polled</div>
+    </div>
+</section>
+
+{% if constituency_candidates %}
+<section class="card" style="margin-bottom: 1.35rem;">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fa-solid fa-people-group" style="color: #38BDF8;"></i> Candidate Race Breakdown — {{ selected_constituency }}</h2>
+        <span class="badge badge-indigo">{{ constituency_candidates|length }} Contenders</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Candidate</th>
+                    <th>Party</th>
+                    <th>Votes</th>
+                    <th>Vote Share</th>
+                    <th>Margin / Gap</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in constituency_candidates %}
+                <tr>
+                    <td class="mono">{{ c.rank }}</td>
+                    <td>
+                        <strong>{{ c.candidate }}</strong>
+                        {% if c.winner_flag %}<span class="badge badge-emerald" style="margin-left: 0.4rem;"><i class="fa-solid fa-crown"></i> Winner</span>{% endif %}
+                    </td>
+                    <td>
+                        <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                            <span class="party-dot" data-party-bg="{{ c.party }}"></span>
+                            {{ c.party }}
+                        </span>
+                    </td>
+                    <td class="mono" data-format-int="{{ c.votes }}">{{ c.votes }}</td>
+                    <td>
+                        <div class="share-bar-cell">
+                            <div class="share-bar-track">
+                                <div class="share-bar-fill" data-party-bg="{{ c.party }}" style="width: {{ c.vote_share }}%;"></div>
+                            </div>
+                            <span class="mono" style="font-size: 0.8rem; min-width: 46px; text-align: right;">{{ c.vote_share }}%</span>
+                        </div>
+                    </td>
+                    <td class="mono" style="color: {% if c.gap == 0 %}#34D399{% else %}var(--text-secondary){% endif %};">
+                        {% if c.gap == 0 %}Leader{% else %}-<span data-format-int="{{ c.gap }}">{{ c.gap }}</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endif %}
+
+<!-- Interactive Charts Row -->
 <section class="charts-grid">
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title"><i class="fa-solid fa-chart-bar" style="color: #818CF8;"></i> Top Parties by Total Votes</h2>
-            <span class="badge badge-indigo">Top {{ party_leaderboard|length }}</span>
+            <h2 class="card-title"><i class="fa-solid fa-chart-bar" style="color: #818CF8;"></i> <span id="barChartHeading">Top Parties by Total Votes</span></h2>
+            <div class="seg-tabs" role="tablist" aria-label="Bar chart metric">
+                <button type="button" class="seg-btn active" data-bar-mode="votes">Votes</button>
+                <button type="button" class="seg-btn" data-bar-mode="seats">Seats Won</button>
+                <button type="button" class="seg-btn" data-bar-mode="share">Vote %</button>
+            </div>
         </div>
         <div class="chart-container">
             <canvas id="votesBarChart"></canvas>
@@ -244,11 +692,18 @@
 
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title"><i class="fa-solid fa-chart-pie" style="color: #10B981;"></i> Vote Share Distribution (%)</h2>
-            <span class="badge badge-slate">Live ORM Aggregation</span>
+            <h2 class="card-title"><i class="fa-solid fa-chart-pie" style="color: #10B981;"></i> <span id="donutChartHeading">Vote Share (%)</span></h2>
+            <div class="seg-tabs" role="tablist" aria-label="Doughnut chart metric">
+                <button type="button" class="seg-btn active" data-donut-mode="vote_share">Votes</button>
+                <button type="button" class="seg-btn" data-donut-mode="seat_share">Seats</button>
+            </div>
         </div>
         <div class="chart-container">
             <canvas id="voteShareChart"></canvas>
+            <div class="doughnut-center" id="donutCenterOverlay">
+                <div class="doughnut-center-val" id="donutCenterVal" data-format-compact="{{ total_votes }}">—</div>
+                <div class="doughnut-center-lbl" id="donutCenterLbl">Total Votes</div>
+            </div>
         </div>
     </div>
 </section>
@@ -257,7 +712,7 @@
 <section class="card">
     <div class="card-header">
         <h2 class="card-title"><i class="fa-solid fa-ranking-star" style="color: #F59E0B;"></i> Party Performance Leaderboard</h2>
-        <span class="badge badge-slate">Single-Pass SQL Aggregation</span>
+        <span class="badge badge-slate">Top {{ party_leaderboard|length }} Parties &bull; Single-Pass SQL</span>
     </div>
     <div class="table-wrap">
         <table>
@@ -269,21 +724,39 @@
                     <th>Vote Share</th>
                     <th>Seats Won</th>
                     <th>Candidates</th>
+                    <th>Strike Rate</th>
                 </tr>
             </thead>
             <tbody>
                 {% for row in party_leaderboard %}
                 <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td><strong>{{ row.party }}</strong></td>
-                    <td data-format-int="{{ row.votes }}">{{ row.votes }}</td>
-                    <td><span class="badge badge-indigo">{{ row.vote_share }}%</span></td>
-                    <td><span class="badge badge-emerald">{{ row.seats_won }}</span></td>
-                    <td>{{ row.candidates }}</td>
+                    <td class="mono" style="color: var(--text-muted);">{{ forloop.counter }}</td>
+                    <td>
+                        <a href="{% url 'raw_data_dashboard' %}?party={{ row.party|urlencode }}{% if selected_state %}&state={{ selected_state|urlencode }}{% endif %}" class="drill-link">
+                            <span class="party-dot" data-party-bg="{{ row.party }}"></span>
+                            <span>{{ row.party }}</span>
+                        </a>
+                    </td>
+                    <td class="mono" data-format-int="{{ row.votes }}">{{ row.votes }}</td>
+                    <td>
+                        <div class="share-bar-cell">
+                            <div class="share-bar-track">
+                                <div class="share-bar-fill" data-party-bg="{{ row.party }}" style="width: {{ row.vote_share }}%;"></div>
+                            </div>
+                            <span class="mono" style="font-size: 0.8rem; min-width: 48px; text-align: right;">{{ row.vote_share }}%</span>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-emerald mono">{{ row.seats_won }}</span></td>
+                    <td class="mono">{{ row.candidates }}</td>
+                    <td>
+                        <span class="badge {% if row.strike_rate >= 50 %}badge-emerald{% elif row.strike_rate > 0 %}badge-indigo{% else %}badge-slate{% endif %} mono">
+                            {{ row.strike_rate }}%
+                        </span>
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 1.5rem;">
+                    <td colspan="7" style="text-align: center; color: var(--text-secondary); padding: 1.5rem;">
                         No election records match the selected filter.
                     </td>
                 </tr>
@@ -293,13 +766,98 @@
     </div>
 </section>
 
-<!-- Live ML Model Comparison & Feature Importance -->
+<!-- Interactive Drilldown Row: Top States & Highest-Vote Winners -->
+{% if top_states or top_winners %}
+<section class="{% if top_states and top_winners %}drilldown-grid{% else %}{% endif %}" {% if not top_states or not top_winners %}style="margin-top: 1.35rem;"{% endif %}>
+    {% if top_states %}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-map-location-dot" style="color: #38BDF8;"></i> Top States by Voter Turnout</h2>
+            <span class="badge badge-slate">Click to drill down</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>State / UT</th>
+                        <th>Seats</th>
+                        <th>Total Votes</th>
+                        <th>National %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for st in top_states %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'ml_dashboard' %}?state={{ st.state|urlencode }}" class="drill-link">
+                                <span>{{ st.state }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.68rem; color: var(--text-muted);"></i>
+                            </a>
+                        </td>
+                        <td class="mono">{{ st.constituencies }}</td>
+                        <td class="mono" data-format-int="{{ st.votes }}">{{ st.votes }}</td>
+                        <td><span class="badge badge-indigo mono">{{ st.vote_share }}%</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if top_winners %}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fa-solid fa-medal" style="color: #F59E0B;"></i> Highest-Vote Winners {% if selected_state %}in {{ selected_state }}{% endif %}</h2>
+            <span class="badge badge-emerald">Top {{ top_winners|length }}</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Constituency</th>
+                        <th>Party</th>
+                        <th>Votes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for w in top_winners %}
+                    <tr>
+                        <td><strong>{{ w.candidate }}</strong></td>
+                        <td>
+                            <a href="{% url 'ml_dashboard' %}?state={{ w.state|urlencode }}&constituency={{ w.constituency|urlencode }}" class="drill-link">
+                                <span>{{ w.constituency }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.68rem; color: var(--text-muted);"></i>
+                            </a>
+                        </td>
+                        <td>
+                            <span style="display: inline-flex; align-items: center; gap: 0.35rem;">
+                                <span class="party-dot" data-party-bg="{{ w.party }}"></span>
+                                {{ w.party }}
+                            </span>
+                        </td>
+                        <td class="mono" data-format-int="{{ w.votes }}">{{ w.votes }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+<!-- Live ML Model Comparison, Interactive Benchmark Chart & Feature Signals -->
 {% if ml_models %}
 <section class="ml-grid">
     <div class="card">
         <div class="card-header">
-            <h2 class="card-title"><i class="fa-solid fa-robot" style="color: #A78BFA;"></i> Live ML Model Benchmark (Pre-Poll Winner Prediction)</h2>
+            <h2 class="card-title"><i class="fa-solid fa-robot" style="color: #A78BFA;"></i> Live ML Model Benchmark</h2>
             <span class="badge badge-emerald">5-Fold Stratified CV</span>
+        </div>
+        <div class="ml-chart-wrap">
+            <canvas id="mlBenchmarkChart"></canvas>
         </div>
         <div class="table-wrap">
             <table>
@@ -322,19 +880,16 @@
                                 <span class="badge badge-emerald" style="margin-left: 0.35rem;">Best</span>
                             {% endif %}
                         </td>
-                        <td>{{ m.accuracy }}%</td>
-                        <td>{{ m.precision }}%</td>
-                        <td>{{ m.recall }}%</td>
-                        <td><strong>{{ m.f1_score }}%</strong></td>
-                        <td>{{ m.roc_auc }}%</td>
+                        <td class="mono">{{ m.accuracy }}%</td>
+                        <td class="mono">{{ m.precision }}%</td>
+                        <td class="mono">{{ m.recall }}%</td>
+                        <td class="mono"><strong>{{ m.f1_score }}%</strong></td>
+                        <td class="mono">{{ m.roc_auc }}%</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-        {% if best_model and best_model.confusion_matrix_url %}
-            <img src="{{ best_model.confusion_matrix_url }}" alt="Confusion Matrix for {{ best_model.model_name }}" class="cm-img">
-        {% endif %}
     </div>
 
     <div class="card">
@@ -344,15 +899,15 @@
                 <span class="badge badge-indigo">{{ best_model.model_name }}</span>
             {% endif %}
         </div>
-        <p style="font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 1rem;">
-            Normalized feature weight contribution using strictly pre-election attributes (post-poll vote counts excluded to prevent target leakage).
+        <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.95rem;">
+            Normalized feature weight contribution using strictly pre-election disclosures (post-poll votes excluded to prevent leakage).
         </p>
         {% if best_model and best_model.feature_importances %}
             {% for feat, weight in best_model.feature_importances.items %}
                 <div class="feature-bar-row">
                     <div class="feature-bar-meta">
                         <span>{{ feat }}</span>
-                        <strong>{{ weight }}%</strong>
+                        <strong class="mono" style="color: var(--text-primary);">{{ weight }}%</strong>
                     </div>
                     <div class="feature-bar-track">
                         <div class="feature-bar-fill" style="width: {{ weight }}%;"></div>
@@ -360,7 +915,41 @@
                 </div>
             {% endfor %}
         {% else %}
-            <p style="color: var(--text-secondary); font-size: 0.88rem;">No feature importances recorded yet.</p>
+            <p style="color: var(--text-secondary); font-size: 0.86rem;">No feature importances recorded yet.</p>
+        {% endif %}
+
+        {% if best_model and best_model.confusion_matrix_data %}
+        <div class="cm-box">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 0.84rem; font-weight: 700;">Confusion Matrix (Test Set)</span>
+                <span class="badge badge-slate mono">n = {{ best_model.test_size }}</span>
+            </div>
+            <div class="cm-grid">
+                <div></div>
+                <div class="cm-axis-lbl">Pred: Loss</div>
+                <div class="cm-axis-lbl">Pred: Win</div>
+
+                <div class="cm-axis-lbl">Act: Loss</div>
+                <div class="cm-cell cm-cell-good">
+                    <div class="cm-val">{{ best_model.confusion_matrix_data.0.0 }}</div>
+                    <div class="cm-tag">True Neg</div>
+                </div>
+                <div class="cm-cell cm-cell-err">
+                    <div class="cm-val">{{ best_model.confusion_matrix_data.0.1 }}</div>
+                    <div class="cm-tag">False Pos</div>
+                </div>
+
+                <div class="cm-axis-lbl">Act: Win</div>
+                <div class="cm-cell cm-cell-err">
+                    <div class="cm-val">{{ best_model.confusion_matrix_data.1.0 }}</div>
+                    <div class="cm-tag">False Neg</div>
+                </div>
+                <div class="cm-cell cm-cell-good">
+                    <div class="cm-val">{{ best_model.confusion_matrix_data.1.1 }}</div>
+                    <div class="cm-tag">True Pos</div>
+                </div>
+            </div>
+        </div>
         {% endif %}
     </div>
 </section>
@@ -368,12 +957,68 @@
 
 {{ chart_labels|json_script:"chart-labels-data" }}
 {{ chart_votes|json_script:"chart-votes-data" }}
+{{ chart_seats|json_script:"chart-seats-data" }}
 {{ chart_vote_shares|json_script:"chart-shares-data" }}
+{{ chart_seat_shares|json_script:"chart-seat-shares-data" }}
+{{ ml_models|json_script:"ml-models-data" }}
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    // Format large integer numbers with locale separators
+    // Authentic Indian political party color mapping with curated fallback
+    const PARTY_COLORS = {
+        BJP: '#F97316',
+        INC: '#0EA5E9',
+        AITC: '#10B981',
+        TMC: '#10B981',
+        DMK: '#EF4444',
+        YSRCP: '#06B6D4',
+        SHS: '#F59E0B',
+        'JD(U)': '#14B8A6',
+        BJD: '#22C55E',
+        BSP: '#6366F1',
+        SP: '#E11D48',
+        TRS: '#EC4899',
+        BRS: '#EC4899',
+        'CPI(M)': '#DC2626',
+        CPI: '#B91C1C',
+        NCP: '#3B82F6',
+        TDP: '#EAB308',
+        RJD: '#16A34A',
+        AAP: '#2563EB',
+        LJP: '#8B5CF6',
+        AIADMK: '#059669',
+        IND: '#64748B',
+        Others: '#475569'
+    };
+
+    const FALLBACK_PALETTE = [
+        '#6366F1', '#10B981', '#F59E0B', '#38BDF8',
+        '#EC4899', '#A855F7', '#14B8A6', '#F97316'
+    ];
+
+    function getPartyColor(party, idx = 0) {
+        if (PARTY_COLORS[party]) return PARTY_COLORS[party];
+        const key = String(party || '').trim().toUpperCase();
+        if (PARTY_COLORS[key]) return PARTY_COLORS[key];
+        return FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+    }
+
+    function formatIndianCompact(num) {
+        const n = Number(num);
+        if (Number.isNaN(n)) return '0';
+        if (n >= 1e7) return `${(n / 1e7).toFixed(2)} Cr`;
+        if (n >= 1e5) return `${(n / 1e5).toFixed(2)} L`;
+        if (n >= 1e3) return `${(n / 1e3).toFixed(1)} K`;
+        return n.toLocaleString('en-IN');
+    }
+
+    // Apply party colors to dots, progress bars, and seat strip segments
+    document.querySelectorAll('[data-party-bg]').forEach((el, idx) => {
+        el.style.backgroundColor = getPartyColor(el.getAttribute('data-party-bg'), idx);
+    });
+
+    // Format large integers and compact Indian notation (Cr / L)
     document.querySelectorAll('[data-format-int]').forEach((el) => {
         const raw = Number(el.getAttribute('data-format-int'));
         if (!Number.isNaN(raw)) {
@@ -381,81 +1026,257 @@
         }
     });
 
+    document.querySelectorAll('[data-format-compact]').forEach((el) => {
+        const raw = Number(el.getAttribute('data-format-compact'));
+        if (!Number.isNaN(raw)) {
+            el.textContent = formatIndianCompact(raw);
+        }
+    });
+
+    // Parse server-rendered JSON payloads
     const labels = JSON.parse(document.getElementById('chart-labels-data').textContent || '[]');
     const votes = JSON.parse(document.getElementById('chart-votes-data').textContent || '[]');
-    const shares = JSON.parse(document.getElementById('chart-shares-data').textContent || '[]');
+    const seats = JSON.parse(document.getElementById('chart-seats-data').textContent || '[]');
+    const voteShares = JSON.parse(document.getElementById('chart-shares-data').textContent || '[]');
+    const seatShares = JSON.parse(document.getElementById('chart-seat-shares-data').textContent || '[]');
+    const mlModels = JSON.parse(document.getElementById('ml-models-data').textContent || '[]');
 
-    const palette = [
-        '#6366F1', '#10B981', '#F59E0B', '#38BDF8',
-        '#EC4899', '#A855F7', '#14B8A6', '#F97316'
-    ];
+    const totalVotesCount = Number('{{ total_votes }}') || 0;
+    const totalSeatsCount = Number('{{ total_seats_won }}') || 0;
+    const partyColors = labels.map((p, i) => getPartyColor(p, i));
 
-    Chart.defaults.color = '#94A3B8';
-    Chart.defaults.borderColor = 'rgba(51, 65, 85, 0.5)';
-
-    if (labels.length > 0) {
-        new Chart(document.getElementById('votesBarChart'), {
-            type: 'bar',
-            data: {
-                labels,
-                datasets: [{
-                    label: 'Total Votes',
-                    data: votes,
-                    backgroundColor: labels.map((_, i) => palette[i % palette.length]),
-                    borderRadius: 8,
-                    maxBarThickness: 42
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: (ctx) => `${Number(ctx.raw).toLocaleString('en-IN')} votes`
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: (val) => Number(val).toLocaleString('en-IN')
-                        }
-                    }
-                }
-            }
-        });
-
-        new Chart(document.getElementById('voteShareChart'), {
-            type: 'doughnut',
-            data: {
-                labels,
-                datasets: [{
-                    data: shares,
-                    backgroundColor: labels.map((_, i) => palette[i % palette.length]),
-                    borderColor: '#1E293B',
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '62%',
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { boxWidth: 12, padding: 12 }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: (ctx) => `${ctx.label}: ${ctx.raw}%`
-                        }
-                    }
-                }
-            }
-        });
+    function getThemeColors() {
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        return {
+            text: isLight ? '#475569' : '#94A3B8',
+            grid: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(148, 163, 184, 0.12)',
+            cardBorder: isLight ? '#FFFFFF' : '#111827',
+            tooltipBg: isLight ? 'rgba(15, 23, 42, 0.94)' : 'rgba(6, 9, 19, 0.95)'
+        };
     }
+
+    let barChart = null;
+    let donutChart = null;
+    let mlChart = null;
+    let activeBarMode = 'votes';
+    let activeDonutMode = 'vote_share';
+
+    function initCharts() {
+        const tc = getThemeColors();
+        Chart.defaults.color = tc.text;
+        Chart.defaults.borderColor = tc.grid;
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+        if (labels.length > 0) {
+            barChart = new Chart(document.getElementById('votesBarChart'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Total Votes',
+                        data: votes,
+                        backgroundColor: partyColors,
+                        borderRadius: 8,
+                        maxBarThickness: 40
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: tc.tooltipBg,
+                            padding: 11,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const val = Number(ctx.raw);
+                                    if (activeBarMode === 'seats') return `${val} seats won`;
+                                    if (activeBarMode === 'share') return `${val}% vote share`;
+                                    return `${val.toLocaleString('en-IN')} votes (${formatIndianCompact(val)})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: tc.grid },
+                            ticks: {
+                                callback: (val) => {
+                                    if (activeBarMode === 'share') return `${val}%`;
+                                    if (activeBarMode === 'seats') return val;
+                                    return formatIndianCompact(val);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            donutChart = new Chart(document.getElementById('voteShareChart'), {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data: voteShares,
+                        backgroundColor: partyColors,
+                        borderColor: tc.cardBorder,
+                        borderWidth: 2,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', padding: 12 }
+                        },
+                        tooltip: {
+                            backgroundColor: tc.tooltipBg,
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => {
+                                    const suffix = activeDonutMode === 'seat_share' ? '% seat share' : '% vote share';
+                                    return `${ctx.label}: ${ctx.raw}${suffix}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        if (mlModels.length > 0 && document.getElementById('mlBenchmarkChart')) {
+            mlChart = new Chart(document.getElementById('mlBenchmarkChart'), {
+                type: 'bar',
+                data: {
+                    labels: mlModels.map((m) => m.model_name),
+                    datasets: [
+                        {
+                            label: 'Accuracy %',
+                            data: mlModels.map((m) => m.accuracy),
+                            backgroundColor: '#6366F1',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'F1 Score %',
+                            data: mlModels.map((m) => m.f1_score),
+                            backgroundColor: '#10B981',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'ROC-AUC %',
+                            data: mlModels.map((m) => m.roc_auc),
+                            backgroundColor: '#38BDF8',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', padding: 14 }
+                        },
+                        tooltip: {
+                            backgroundColor: tc.tooltipBg,
+                            padding: 10,
+                            cornerRadius: 10,
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: tc.grid },
+                            ticks: { callback: (v) => `${v}%` }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    initCharts();
+
+    // Bar chart mode switcher (Votes / Seats Won / Vote %)
+    document.querySelectorAll('[data-bar-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!barChart) return;
+            activeBarMode = btn.getAttribute('data-bar-mode');
+            document.querySelectorAll('[data-bar-mode]').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const heading = document.getElementById('barChartHeading');
+            if (activeBarMode === 'seats') {
+                barChart.data.datasets[0].data = seats;
+                heading.textContent = 'Top Parties by Seats Won';
+            } else if (activeBarMode === 'share') {
+                barChart.data.datasets[0].data = voteShares;
+                heading.textContent = 'Top Parties by Vote Share (%)';
+            } else {
+                barChart.data.datasets[0].data = votes;
+                heading.textContent = 'Top Parties by Total Votes';
+            }
+            barChart.update();
+        });
+    });
+
+    // Doughnut chart mode switcher (Vote Share / Seat Share)
+    document.querySelectorAll('[data-donut-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!donutChart) return;
+            activeDonutMode = btn.getAttribute('data-donut-mode');
+            document.querySelectorAll('[data-donut-mode]').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const heading = document.getElementById('donutChartHeading');
+            const centerVal = document.getElementById('donutCenterVal');
+            const centerLbl = document.getElementById('donutCenterLbl');
+            if (activeDonutMode === 'seat_share') {
+                donutChart.data.datasets[0].data = seatShares;
+                heading.textContent = 'Seat Share (%)';
+                centerVal.textContent = totalSeatsCount.toLocaleString('en-IN');
+                centerLbl.textContent = 'Seats Won';
+            } else {
+                donutChart.data.datasets[0].data = voteShares;
+                heading.textContent = 'Vote Share (%)';
+                centerVal.textContent = formatIndianCompact(totalVotesCount);
+                centerLbl.textContent = 'Total Votes';
+            }
+            donutChart.update();
+        });
+    });
+
+    // Dynamically update Chart.js styling on theme toggle
+    window.addEventListener('exitpollpro:themechange', () => {
+        const tc = getThemeColors();
+        Chart.defaults.color = tc.text;
+        Chart.defaults.borderColor = tc.grid;
+        [barChart, mlChart].forEach((c) => {
+            if (!c) return;
+            c.options.scales.y.grid.color = tc.grid;
+            c.options.plugins.tooltip.backgroundColor = tc.tooltipBg;
+            c.update();
+        });
+        if (donutChart) {
+            donutChart.data.datasets[0].borderColor = tc.cardBorder;
+            donutChart.options.plugins.tooltip.backgroundColor = tc.tooltipBg;
+            donutChart.update();
+        }
+    });
 </script>
 {% endblock %}

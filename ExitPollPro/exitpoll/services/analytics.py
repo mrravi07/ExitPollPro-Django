@@ -55,11 +55,13 @@ def get_dashboard_context(
         total_candidates=Count("id"),
         total_constituencies=Count("constituency", distinct=True),
         total_parties=Count("party", distinct=True),
+        total_seats_won=Count("id", filter=Q(winner_flag=True)),
     )
     total_votes = kpis["total_votes"] or 0
     total_candidates = kpis["total_candidates"] or 0
     total_constituencies = kpis["total_constituencies"] or 0
     total_parties = kpis["total_parties"] or 0
+    total_seats_won = kpis["total_seats_won"] or 0
 
     # Single-pass party aggregation (votes + seats won + candidates)
     party_rows = list(
@@ -76,35 +78,123 @@ def get_dashboard_context(
     chart_votes: list[int] = []
     chart_seats: list[int] = []
     chart_vote_shares: list[float] = []
+    chart_seat_shares: list[float] = []
     party_leaderboard: list[dict[str, Any]] = []
 
     for row in party_rows:
         p_votes = row["total_votes"] or 0
+        p_seats = row["seats_won"] or 0
+        p_cands = row["candidates"] or 0
         vote_share = round((p_votes / total_votes) * 100, 2) if total_votes else 0.0
+        seat_share = round((p_seats / total_seats_won) * 100, 2) if total_seats_won else 0.0
+        strike_rate = round((p_seats / p_cands) * 100, 1) if p_cands else 0.0
+        avg_votes = int(round(p_votes / p_cands)) if p_cands else 0
         chart_labels.append(row["party"])
         chart_votes.append(p_votes)
-        chart_seats.append(row["seats_won"])
+        chart_seats.append(p_seats)
         chart_vote_shares.append(vote_share)
+        chart_seat_shares.append(seat_share)
         party_leaderboard.append(
             {
                 "party": row["party"],
                 "votes": p_votes,
-                "seats_won": row["seats_won"],
-                "candidates": row["candidates"],
+                "seats_won": p_seats,
+                "candidates": p_cands,
                 "vote_share": vote_share,
+                "seat_share": seat_share,
+                "strike_rate": strike_rate,
+                "avg_votes": avg_votes,
             }
         )
 
     leading_party = party_leaderboard[0]["party"] if party_leaderboard else "N/A"
     leading_vote_share = party_leaderboard[0]["vote_share"] if party_leaderboard else 0.0
 
-    # Winner & runner-up margin when viewing a specific constituency
+    # Parliamentary seat distribution bar (top 6 seat winners + Others)
+    seat_distribution: list[dict[str, Any]] = []
+    if total_seats_won > 0:
+        seat_rows = list(
+            qs.filter(winner_flag=True)
+            .values("party")
+            .annotate(seats=Count("id"))
+            .order_by("-seats", "party")[:6]
+        )
+        allocated_seats = 0
+        for s_row in seat_rows:
+            seats = s_row["seats"]
+            allocated_seats += seats
+            seat_distribution.append(
+                {
+                    "party": s_row["party"],
+                    "seats": seats,
+                    "seat_share": round((seats / total_seats_won) * 100, 2),
+                }
+            )
+        remaining_seats = total_seats_won - allocated_seats
+        if remaining_seats > 0:
+            seat_distribution.append(
+                {
+                    "party": "Others",
+                    "seats": remaining_seats,
+                    "seat_share": round((remaining_seats / total_seats_won) * 100, 2),
+                }
+            )
+
+    # Quick-jump states (top 6 states nationally by votes)
+    quick_states = list(
+        ConstituencyResult.objects.values("state")
+        .annotate(v=Sum("votes"))
+        .order_by("-v")
+        .values_list("state", flat=True)[:6]
+    )
+
+    # Top states breakdown when viewing All India
+    top_states: list[dict[str, Any]] = []
+    if not selected_state and not selected_constituency:
+        state_rows = list(
+            qs.values("state")
+            .annotate(
+                votes=Sum("votes"),
+                seats=Count("id", filter=Q(winner_flag=True)),
+                constituencies=Count("constituency", distinct=True),
+            )
+            .order_by("-votes")[:8]
+        )
+        for st in state_rows:
+            st_votes = st["votes"] or 0
+            top_states.append(
+                {
+                    "state": st["state"],
+                    "votes": st_votes,
+                    "seats": st["seats"] or 0,
+                    "constituencies": st["constituencies"] or 0,
+                    "vote_share": round((st_votes / total_votes) * 100, 2) if total_votes else 0.0,
+                }
+            )
+
+    # Top winning candidates in current scope (when not drilled into a single seat)
+    top_winners: list[dict[str, Any]] = []
+    if not selected_constituency:
+        winner_rows = qs.filter(winner_flag=True).order_by("-votes")[:8]
+        for w in winner_rows:
+            top_winners.append(
+                {
+                    "candidate": w.candidate,
+                    "party": w.party,
+                    "constituency": w.constituency,
+                    "state": w.state,
+                    "votes": w.votes,
+                }
+            )
+
+    # Winner & runner-up margin + full candidate race when viewing a specific constituency
     constituency_summary = None
+    constituency_candidates: list[dict[str, Any]] = []
     if selected_constituency:
-        top_two = list(qs.order_by("-votes")[:2])
-        if top_two:
-            winner = top_two[0]
-            runner_up = top_two[1] if len(top_two) > 1 else None
+        race_rows = list(qs.order_by("-votes")[:12])
+        if race_rows:
+            winner = race_rows[0]
+            runner_up = race_rows[1] if len(race_rows) > 1 else None
             margin = (winner.votes - runner_up.votes) if runner_up else winner.votes
             margin_pct = round((margin / total_votes) * 100, 2) if total_votes else 0.0
             constituency_summary = {
@@ -116,6 +206,19 @@ def get_dashboard_context(
                 "margin": margin,
                 "margin_pct": margin_pct,
             }
+            for idx, cand in enumerate(race_rows, start=1):
+                c_share = round((cand.votes / total_votes) * 100, 2) if total_votes else 0.0
+                constituency_candidates.append(
+                    {
+                        "rank": idx,
+                        "candidate": cand.candidate,
+                        "party": cand.party,
+                        "votes": cand.votes,
+                        "vote_share": c_share,
+                        "winner_flag": cand.winner_flag,
+                        "gap": winner.votes - cand.votes,
+                    }
+                )
 
     # Latest ML results from database (zero hardcoded metrics)
     latest_ml_models = get_latest_ml_results()
@@ -132,14 +235,21 @@ def get_dashboard_context(
         "total_candidates": total_candidates,
         "total_constituencies": total_constituencies,
         "total_parties": total_parties,
+        "total_seats_won": total_seats_won,
         "leading_party": leading_party,
         "leading_vote_share": leading_vote_share,
         "constituency_summary": constituency_summary,
+        "constituency_candidates": constituency_candidates,
         "party_leaderboard": party_leaderboard,
+        "seat_distribution": seat_distribution,
+        "quick_states": quick_states,
+        "top_states": top_states,
+        "top_winners": top_winners,
         "chart_labels": chart_labels,
         "chart_votes": chart_votes,
         "chart_seats": chart_seats,
         "chart_vote_shares": chart_vote_shares,
+        "chart_seat_shares": chart_seat_shares,
         "ml_models": latest_ml_models,
         "best_model": best_model,
     }

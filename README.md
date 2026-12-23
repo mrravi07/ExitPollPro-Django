@@ -2,14 +2,21 @@
 
 **Python 3.12+** | **Django 5.2** | **Scikit-Learn** | **Chart.js 4** | **Docker & Render Ready** | **MIT License**
 
-**ExitPollPro** is a full-stack Django election intelligence and machine learning platform built on the **2019 Indian Lok Sabha General Election** dataset (`2,263` candidate records across `36` States/UTs). It combines single-pass SQL/ORM analytics, an interactive dark-themed Chart.js dashboard, a searchable & CSV-exportable data explorer, a **leak-free Scikit-Learn winner classification pipeline**, JSON REST APIs, and production-ready Docker/Render deployment tooling.
+**ExitPollPro** is a full-stack Django election intelligence and machine learning platform built on the **2019 Indian Lok Sabha General Election** dataset (`59.42 Cr` votes across `2,263` candidate records, `539` constituencies, `133` parties, and `36` States/UTs). It combines single-pass SQL/ORM analytics, an executive Dark/Light glassmorphic Chart.js command center, a searchable & CSV-exportable raw data explorer, a **leak-free Scikit-Learn winner classification pipeline**, JSON REST APIs, and production-ready Docker/Render deployment tooling.
 
 ---
 
 ## Key Features
 
-- **Interactive Analytics Dashboard (`/`)** — Dynamic filtering by State/UT and Constituency, real-time KPI cards, victory margin computation, party vote distribution bar chart, vote share doughnut chart, and party seat/vote leaderboard powered by single-pass ORM aggregations (zero N+1 queries).
-- **Leak-Free ML Winner Prediction Pipeline** — Compares **Logistic Regression**, **Random Forest**, and **Gradient Boosting** using 5-fold Stratified Cross-Validation strictly on pre-election candidate & constituency features (excluding post-poll vote totals to prevent target leakage). Persists live accuracy, precision, recall, F1, ROC-AUC, feature importances, and dark-themed confusion matrix charts to `MLResult`.
+- **Executive Analytics & ML Dashboard (`/`)**
+  - **1-Click Scope Navigation**: Breadcrumb trail (`All India → State → Constituency`), top-state quick-jump pills, and cascading State/UT & Constituency filters.
+  - **KPI Strip with Indian Formatting**: Tabular `JetBrains Mono` figures formatted in `en-IN` with compact `Cr` / `L` badges (`59.42 Cr` votes, `BJP` leading at `38.53%` vote share, seats & parties, and live best ML model metrics).
+  - **Parliamentary Seat Tally Strip**: Stacked horizontal seat distribution bar colored with authentic Indian party colors and a **272 Majority Mark** indicator on the national view.
+  - **Interactive Chart Switchers**: Bar chart toggles seamlessly between **Votes**, **Seats Won**, and **Vote %**; Doughnut chart toggles between **Vote Share** and **Seat Share** with a live center KPI overlay.
+  - **Leaderboard & Interactive Drilldowns**: Party performance table with inline vote-share bars and **Strike Rate %**, clickable **Top States by Voter Turnout**, **Highest-Vote Winners**, and full **Candidate Race Breakdown** (with victory margin & vote gap) when viewing any constituency.
+  - **Live ML Intelligence Panel**: Interactive multi-metric Chart.js model comparison (Accuracy, F1, ROC-AUC), normalized pre-election feature importance bars, and a native color-coded **2×2 Confusion Matrix** grid.
+  - **Dark / Light Theme Switcher**: Persisted in `localStorage` with live Chart.js theme synchronization.
+- **Leak-Free ML Winner Prediction Pipeline** — Compares **Logistic Regression**, **Random Forest**, and **Gradient Boosting** using 5-fold Stratified Cross-Validation strictly on pre-election candidate & constituency features (excluding post-poll vote totals to prevent target leakage). Persists live accuracy, precision, recall, F1, ROC-AUC, feature importances, and confusion matrix data/charts to `MLResult`.
 - **Searchable Raw Data Explorer (`/datasets/results/2019/raw/`)** — Full-text search across candidates, constituencies, parties, and states; multi-filter toolbar (state, party, winners-only, sort order); server-side pagination; and one-click **Export Filtered CSV**.
 - **Validated User Feedback System (`/feedback/`)** — Django `ModelForm` validation, CSRF protection, Post/Redirect/Get (PRG) flow, Django flash messages, and recent community submissions.
 - **Technical & ML Evaluation Report (`/report/`)** — Live dataset coverage stats, side-by-side ML benchmarks, confusion matrix gallery, and built-in API documentation.
@@ -72,7 +79,7 @@ Models predict binary candidate victory (`WINNER ∈ {0, 1}`) on `2,018` candida
 | **Backend** | Python 3.12+, Django 5.2, Gunicorn, WhiteNoise |
 | **Database** | SQLite (local dev), PostgreSQL via `dj-database-url` (production) |
 | **Machine Learning** | Scikit-Learn (`Pipeline`, `ColumnTransformer`, `StratifiedKFold`), Pandas, NumPy, Matplotlib, Joblib |
-| **Frontend** | Responsive HTML5/CSS3 (Cool Slate & Indigo Dark UI), Chart.js 4, Font Awesome 6 |
+| **Frontend** | Responsive HTML5/CSS3 (Glassmorphic Dark/Light UI, `Plus Jakarta Sans` + `JetBrains Mono`), Chart.js 4, Font Awesome 6 |
 | **DevOps & Quality** | Docker, Render Blueprint (`render.yaml`), GitHub Actions CI, Django Test Suite |
 
 ---
@@ -194,8 +201,8 @@ MyElectionProject/
         │   ├── loadelection2019.py # Atomic bulk dataset loader
         │   └── train_ml_models.py  # CLI ML training & evaluation command
         └── templates/
-            ├── base.html           # Shared dark responsive layout
-            ├── ml_dashboard.html   # Interactive analytics & ML dashboard
+            ├── base.html           # Shared glassmorphic Dark/Light layout & theme switcher
+            ├── ml_dashboard.html   # Executive election command center & ML dashboard
             ├── raw_data_dashboard.html # Searchable/exportable data explorer
             ├── report.html         # Live ML & architecture report
             └── feedback.html       # Validated feedback submission page
