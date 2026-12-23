@@ -27,6 +27,9 @@
 
 ## Visual Highlights
 
+### Executive Election Analytics & ML Dashboard (Live UI)
+![ExitPollPro Analytics Dashboard](docs/images/dashboard_preview.png)
+
 ### 2019 Lok Sabha Election Overview (Live SQL/ORM Aggregation)
 ![2019 Lok Sabha Election Overview](docs/images/election_overview_charts.png)
 
